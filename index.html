@@ -17,7 +17,7 @@ button:hover,select:hover {filter:brightness(1.15)}
 button:disabled {opacity:.45; cursor:default}
 .primary {background:var(--accent); border-color:var(--accent); color:var(--ink); font-weight:750}
 .negative {color:#ffbbcd}
-main {min-height:100svh; max-width:1020px; margin:auto; padding:24px 34px; display:grid; grid-template-columns:minmax(270px,340px) minmax(355px,420px); gap:clamp(35px,8vw,100px); align-items:center; justify-content:center}
+main {min-height:calc(100svh - 58px); max-width:1020px; margin:auto; padding:24px 34px; display:grid; grid-template-columns:minmax(270px,340px) minmax(355px,420px); gap:clamp(35px,8vw,100px); align-items:center; justify-content:center}
 .guide h1 {font-size:clamp(42px,6vw,72px); margin:0; letter-spacing:-.075em; line-height:1}
 .guide .subtitle {font-size:19px; color:var(--accent); margin:14px 0 40px}
 .guide ol {list-style:none; counter-reset:step; padding:0; margin:0}
@@ -25,7 +25,7 @@ main {min-height:100svh; max-width:1020px; margin:auto; padding:24px 34px; displ
 .guide li::before {content:counter(step,decimal-leading-zero); position:absolute; left:0; color:var(--accent); font:13px ui-monospace,monospace; top:20px}
 .guide strong {display:block;color:#fff; font-size:15px}
 .guide footer {margin-top:18px;color:var(--sub); font-size:12px; line-height:1.6}
-.phone {position:relative; isolation:isolate; overflow:hidden; height:min(820px,calc(100svh - 48px)); min-height:570px; border:1px solid #514456; border-radius:29px; background:#191422; box-shadow:0 26px 94px #060409a0}
+.phone {position:relative; isolation:isolate; overflow:hidden; height:min(820px,calc(100svh - 106px)); min-height:570px; border:1px solid #514456; border-radius:29px; background:#191422; box-shadow:0 26px 94px #060409a0}
 .player {height:100%; display:flex; flex-direction:column; justify-content:space-between}
 .frame {position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; object-position:center; background:#101419}
 .stage-play {position:absolute; top:44%; left:50%; transform:translate(-50%,-50%); width:62px; height:62px; border-radius:50%; background:#191422bc; border:1px solid #dfc9f58f; font-size:23px; padding:0}
@@ -35,7 +35,8 @@ main {min-height:100svh; max-width:1020px; margin:auto; padding:24px 34px; displ
 .queue-empty p {margin:0; color:var(--sub); font-size:14px}
 .phone::before {content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg,#100d1bcf,transparent 27%,transparent 62%,#191321 85%)}
 .bar {display:flex; align-items:center; justify-content:space-between; gap:12px; padding:17px 15px}
-.language {flex-shrink:0; min-height:42px; max-width:112px; padding:0 5px; border:1px solid var(--edge); border-radius:9px; color:inherit; background:var(--surface); font-size:12px}
+.page-tools {height:58px; max-width:1020px; margin:auto; display:flex; align-items:center; justify-content:flex-end; padding:0 34px}
+.language {min-height:40px; padding:0 8px; border:1px solid var(--edge); border-radius:9px; color:inherit; background:var(--surface); font-size:12px}
 .bar h2 {font-size:17px; line-height:1.2; margin:0; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
 .count {flex-shrink:0; display:flex; gap:8px; align-items:center; padding-inline:11px; background:#211a2eea; font-size:13px; font-weight:700}
 .count span {min-width:24px; padding:3px 5px; border-radius:6px; background:#4f3962; text-align:center; font-variant-numeric:tabular-nums}
@@ -112,17 +113,24 @@ main {min-height:100svh; max-width:1020px; margin:auto; padding:24px 34px; displ
 .confirm-options small {color:var(--sub); font-size:12px}
 [hidden] {display:none!important}
 @media(max-width:740px) {
+ .page-tools {padding:0 15px}
  main {display:flex; flex-direction:column-reverse; gap:0; padding:0}
- .phone {width:min(100%,440px); height:100svh; min-height:510px; border:0; border-radius:0}
+ .phone {width:min(100%,440px); height:calc(100svh - 58px); min-height:510px; border:0; border-radius:0}
  .guide {width:min(100%,440px); padding:24px 18px}
  .guide h1 {font-size:36px}
  .guide .subtitle {margin-bottom:15px}
 }
-@media(max-width:365px) {.language {flex-shrink:0; min-height:42px; max-width:112px; padding:0 5px; border:1px solid var(--edge); border-radius:9px; color:inherit; background:var(--surface); font-size:12px}
+@media(max-width:365px) {.page-tools {height:58px; max-width:1020px; margin:auto; display:flex; align-items:center; justify-content:flex-end; padding:0 34px}
+.language {min-height:40px; padding:0 8px; border:1px solid var(--edge); border-radius:9px; color:inherit; background:var(--surface); font-size:12px}
 .bar h2 {font-size:15px}.clock {font-size:10px}.controls {padding-inline:9px}}
 </style>
 </head>
 <body>
+<header class="page-tools">
+    <select id="language" class="language" aria-label="语言 / Bahasa">
+     <option value="zh-CN" lang="zh-CN">中文</option><option value="id" lang="id">Bahasa Indonesia</option>
+    </select>
+</header>
 <main>
  <aside class="guide" aria-label="体验步骤" data-label="steps">
   <h1>ReelReview</h1>
@@ -142,9 +150,6 @@ main {min-height:100svh; max-width:1020px; margin:auto; padding:24px 34px; displ
   <div class="player" id="player">
    <header class="bar">
     <h2 id="dramaTitle">Sintel</h2>
-    <select id="language" class="language" aria-label="语言 / Bahasa">
-     <option value="zh-CN" lang="zh-CN">中文</option><option value="id" lang="id">Bahasa Indonesia</option>
-    </select>
     <button id="clipsButton" class="count" type="button"><span data-text="clips">片段</span> <span id="count">2</span></button>
    </header>
    <button class="stage-play" id="stagePlay" type="button" aria-label="播放" data-label="play">▶</button>
