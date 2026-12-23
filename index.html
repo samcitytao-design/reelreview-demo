@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>ReelReview · 打标交互演示</title>
+<style>
+:root {color-scheme:dark; font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif; color:#f7effc; background:#141019; --sub:#c9bbd3; --edge:#52465e; --surface:#231b2c; --raised:#30253b; --accent:#ead7ff; --ink:#271638;}
+* {box-sizing:border-box}
+body {margin:0}
+button,input,select {font:inherit}
+button,select {cursor:pointer}
+button {color:inherit; background:var(--raised); border:1px solid var(--edge); border-radius:12px; min-height:42px; padding:8px 12px}
+button:hover,select:hover {filter:brightness(1.15)}
+:focus-visible {outline:2px solid #fff; outline-offset:3px}
+button:disabled {opacity:.45; cursor:default}
+.primary {background:var(--accent); border-color:var(--accent); color:var(--ink); font-weight:750}
+.negative {color:#ffbbcd}
+main {min-height:100svh; max-width:1020px; margin:auto; padding:24px 34px; display:grid; grid-template-columns:minmax(270px,340px) minmax(355px,420px); gap:clamp(35px,8vw,100px); align-items:center; justify-content:center}
+.guide h1 {font-size:clamp(42px,6vw,72px); margin:0; letter-spacing:-.075em; line-height:1}
+.guide .subtitle {font-size:19px; color:var(--accent); margin:14px 0 40px}
+.guide ol {list-style:none; counter-reset:step; padding:0; margin:0}
+.guide li {counter-increment:step; border-top:1px solid #41364b; padding:15px 0 15px 36px; position:relative; color:var(--sub); font-size:14px; line-height:1.65}
+.guide li::before {content:counter(step,decimal-leading-zero); position:absolute; left:0; color:var(--accent); font:13px ui-monospace,monospace; top:20px}
+.guide strong {display:block;color:#fff; font-size:15px}
+.guide footer {margin-top:18px;color:var(--sub); font-size:12px; line-height:1.6}
+.phone {position:relative; isolation:isolate; overflow:hidden; height:min(820px,calc(100svh - 48px)); min-height:570px; border:1px solid #514456; border-radius:29px; background:#191422; box-shadow:0 26px 94px #060409a0}
+.player {height:100%; display:flex; flex-direction:column; justify-content:space-between}
+.frame {position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; object-position:center; background:#101419}
+.stage-play {position:absolute; top:44%; left:50%; transform:translate(-50%,-50%); width:62px; height:62px; border-radius:50%; background:#191422bc; border:1px solid #dfc9f58f; font-size:23px; padding:0}
+.guide footer a {color:var(--accent)}
+.queue-empty {display:grid; place-content:center; height:100%; text-align:center; background:#191422; padding:20px}
+.queue-empty h2 {margin:0 0 8px; font-size:24px}
+.queue-empty p {margin:0; color:var(--sub); font-size:14px}
+.phone::before {content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg,#100d1bcf,transparent 27%,transparent 62%,#191321 85%)}
+.bar {display:flex; align-items:center; justify-content:space-between; gap:12px; padding:17px 15px}
+.bar h2 {font-size:17px; line-height:1.2; margin:0; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+.count {flex-shrink:0; display:flex; gap:8px; align-items:center; padding-inline:11px; background:#211a2eea; font-size:13px; font-weight:700}
+.count span {min-width:24px; padding:3px 5px; border-radius:6px; background:#4f3962; text-align:center; font-variant-numeric:tabular-nums}
+.controls {padding:0 14px 18px; padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.meter {width:100%; cursor:pointer; accent-color:var(--accent); margin:0 0 8px}
+.transport {display:flex; align-items:center; gap:7px; margin-bottom:12px}
+.transport button {min-width:41px; padding-inline:9px}
+.transport select {min-height:40px; padding:5px; border:1px solid var(--edge); border-radius:9px; background:var(--surface); color:inherit; font-size:12px}
+.clock {margin-left:auto; white-space:nowrap; font:11px ui-monospace,SFMono-Regular,monospace; color:#f2e7fa}
+.actions {display:grid; grid-template-columns:1fr 1fr; gap:9px}
+.actions button {min-height:62px; font-size:14px}
+.rating-button {text-align:left; font-weight:700; display:flex; flex-direction:column; justify-content:center; gap:3px; background:#302738}
+.tag-button {display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; line-height:1.15}
+.tag-button small {font:11px ui-monospace,SFMono-Regular,monospace; color:#4f315e}
+.tag-button.is-recording {background:#ffd1e7; border-color:#ffd1e7; color:#35182f}
+.tag-button.is-recording small {color:#63314f}
+.tag-name {display:flex; align-items:center; gap:7px; white-space:nowrap}
+.tag-icon {display:inline-grid; place-items:center; width:14px; height:14px}
+.is-recording .tag-icon {width:9px; height:9px; margin-inline:2.5px; border-radius:50%; background:#a81961}
+.marking {display:flex; justify-content:space-between; align-items:center; gap:8px; margin:0 0 5px; color:#ffe3f3}
+.marking span {font-size:12px; font-weight:650; display:flex; gap:7px; align-items:center}
+.marking button {min-height:35px; padding:4px 10px; font-size:12px; background:#251a2b}
+.seek-wrap {position:relative}
+.seek-mark {position:absolute; pointer-events:none; top:4px; left:calc(7px + (100% - 14px) * var(--at)); width:2px; height:12px; background:#ffd1e7; box-shadow:0 0 5px #ff98cd; border-radius:2px}
+.seek-range {position:absolute; pointer-events:none; top:8px; height:4px; left:calc(7px + (100% - 14px) * var(--at)); width:calc((100% - 14px) * var(--span)); background:#ffa4d1; border-radius:2px}
+.rating-button small {color:var(--sub); font-size:11px; font-weight:500}
+.layer {position:absolute; inset:0; display:flex; align-items:flex-end; background:#0c0814a6}
+.sheet {width:100%; max-height:94%; overflow:auto; border-radius:22px 22px 0 0; padding:16px 16px max(20px,env(safe-area-inset-bottom)); background:var(--surface); border:1px solid #51425e; box-shadow:0 -8px 35px #0a06145c}
+.sheet-head {display:flex; gap:12px; align-items:center; justify-content:space-between; margin-bottom:5px}
+.sheet h2 {font-size:21px; letter-spacing:-.025em; margin:0}
+.close {min-width:44px; border-radius:50%; font-size:21px; padding:0}
+.context,.note {font-size:13px; color:var(--sub); margin:5px 0 14px; line-height:1.45}
+.sheet .wide {width:100%; margin-top:9px}
+.toast {position:absolute; z-index:5; top:76px; left:50%; transform:translateX(-50%); white-space:nowrap; background:#2c2136; border:1px solid #88729a; box-shadow:0 8px 22px #0008; padding:9px 14px; border-radius:10px; font-size:13px; pointer-events:none}
+.clip-list {list-style:none; padding:0; margin:0; display:grid; gap:8px}
+.clip-row {width:100%; min-height:62px; text-align:left; display:grid; grid-template-columns:30px 1fr auto; align-items:center; gap:10px; padding:8px 11px}
+.clip-icon {display:grid; place-items:center; border-radius:50%; width:30px; height:30px; background:#493358; color:var(--accent); font-size:12px}
+.clip-row small {color:var(--sub); display:block; margin-bottom:4px}
+.times {font:13px ui-monospace,monospace; white-space:nowrap}
+.clip-row .arrow {font-size:19px; color:var(--sub)}
+.selection {display:flex; align-items:center; gap:7px; margin-bottom:10px; padding:8px; background:#231b2cf7; border:1px solid var(--edge); border-radius:12px}
+.selection-info {flex:1; min-width:0; display:grid; gap:4px; padding-left:3px}
+.selection-info strong {font-size:12px; color:var(--accent)}
+.selection button {font-size:12px; min-height:38px; padding:5px 9px}
+.selection .exit {min-width:38px; font-size:18px}
+.trim {padding:10px; background:#231b2cf7; border:1px solid var(--edge); border-radius:12px; margin-bottom:8px}
+.trim-hint {margin:0 0 9px; color:var(--sub); font-size:12px}
+.bounds {display:grid; grid-template-columns:1fr 1fr; gap:7px}
+.bounds div {padding:7px 9px; border:1px solid var(--edge); border-radius:9px; font-size:12px; color:var(--sub)}
+.trim-track {height:48px; position:relative; margin:0 20px 7px; touch-action:none; user-select:none}
+.trim-rail,.trim-span {position:absolute; top:21px; height:6px; border-radius:4px}
+.trim-rail {left:0; right:0; background:#675873}
+.trim-span {left:var(--left); right:calc(100% - var(--right)); background:#e7c9ff}
+.trim-cursor {position:absolute; top:14px; height:20px; width:1px; left:var(--cursor); background:#fff9; pointer-events:none}
+.trim-handle {position:absolute; top:2px; width:40px; height:44px; min-height:0; padding:0; border:0; background:transparent; transform:translateX(-50%); touch-action:none; cursor:ew-resize; display:grid; place-items:center}
+.trim-handle::before {content:""; width:16px; height:24px; border-radius:5px; background:#ead7ff; border:1px solid #2b1b36; box-shadow:0 1px 7px #0007}
+.trim-handle::after {content:""; width:2px; height:10px; border-radius:2px; background:#573667; position:absolute}
+#trimStart {left:var(--left)}
+#trimEnd {left:var(--right)}
+.trim-track.compact #trimStart {top:-9px}
+.trim-track.compact #trimEnd {top:13px}
+.trim-handle:focus-visible {outline-offset:-4px}
+.bounds output {display:block; font:13px ui-monospace,monospace; margin-top:3px; color:var(--accent)}
+.trim-actions {display:flex; gap:6px; margin-top:8px}
+.trim-actions button {font-size:12px; min-height:41px}
+.trim-actions .primary {margin-left:auto}
+.seek-mark.finish {left:calc(7px + (100% - 14px) * var(--end))}
+.seek-wrap.has-clip .seek-range,.seek-wrap.has-clip .seek-mark {background:#e7c9ff}
+.confirm-options {border:0; padding:0; margin:0; display:grid; gap:8px}
+.confirm-options label {display:flex; align-items:center; gap:10px; padding:12px 10px; background:var(--raised); border:1px solid var(--edge); border-radius:12px; cursor:pointer}
+.confirm-options label:has(input:checked) {border-color:var(--accent); background:#412f50}
+.confirm-options input {accent-color:var(--accent)}
+.confirm-options strong {display:block;font-size:14px}
+.confirm-options small {color:var(--sub); font-size:12px}
+[hidden] {display:none!important}
+@media(max-width:740px) {
+ main {display:flex; flex-direction:column-reverse; gap:0; padding:0}
+ .phone {width:min(100%,440px); height:100svh; min-height:510px; border:0; border-radius:0}
+ .guide {width:min(100%,440px); padding:24px 18px}
+ .guide h1 {font-size:36px}
+ .guide .subtitle {margin-bottom:15px}
+}
+@media(max-width:365px) {.bar h2 {font-size:15px}.clock {font-size:10px}.controls {padding-inline:9px}}
+</style>
+</head>
+<body>
+<main>
+ <aside class="guide" aria-label="体验步骤">
+  <h1>ReelReview</h1>
+  <p class="subtitle">爽点与精品剧打标 · 交互演示</p>
+  <ol>
+   <li><strong>在右下角标片段</strong>看到片段开头点 Start Highlight，播到结尾点同一位置的 End &amp; Save。</li>
+   <li><strong>在右上角管理片段</strong>打开 Clips，点整条片段直接回看。需要改时间时，在播放器点 Adjust。</li>
+   <li><strong>最后在左下角提交整部剧</strong>选择推荐或不推荐，确认后连同全部已标片段入库，并打开下一部剧。</li>
+  </ol>
+  <footer>演示使用两部开放许可动画的预告片，提交仅在本次演示中生效，刷新可重试。<br>
+   片源 <a href="https://durian.blender.org/" target="_blank" rel="noopener">Sintel</a> 与
+   <a href="https://peach.blender.org/" target="_blank" rel="noopener">Big Buck Bunny</a> © Blender Foundation，
+   <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>。</footer>
+ </aside>
+ <section class="phone" id="phone" aria-label="ReelReview 播放页" data-episode="1">
+  <video id="footage" class="frame" preload="auto" playsinline disablepictureinpicture aria-label="Demo video"></video>
+  <div class="player" id="player">
+   <header class="bar">
+    <h2 id="dramaTitle">Sintel</h2>
+    <button id="clipsButton" class="count" type="button">Clips <span id="count">2</span></button>
+   </header>
+   <button class="stage-play" id="stagePlay" type="button" aria-label="Play video">▶</button>
+   <div class="controls">
+    <div id="marking" class="marking" hidden>
+     <span id="recordingLabel" role="status"><span aria-hidden="true">●</span> Marking highlight</span>
+     <button id="cancelMark" type="button">Cancel</button>
+    </div>
+    <div class="seek-wrap" id="seekWrap">
+     <input class="meter" id="seek" type="range" min="0" max="12" step="0.1" value="2.5" aria-label="Playback position">
+     <span id="seekRange" class="seek-range" aria-hidden="true" hidden></span>
+     <span id="seekMark" class="seek-mark" aria-hidden="true" hidden></span>
+     <span id="seekEnd" class="seek-mark finish" aria-hidden="true" hidden></span>
+    </div>
+    <div class="trim-track" id="trimTrack" aria-label="Highlight range" hidden>
+     <div class="trim-rail" aria-hidden="true"></div>
+     <div class="trim-span" aria-hidden="true"></div>
+     <div class="trim-cursor" aria-hidden="true"></div>
+     <div class="trim-handle" id="trimStart" role="slider" aria-label="Start time" tabindex="0"></div>
+     <div class="trim-handle" id="trimEnd" role="slider" aria-label="End time" tabindex="0"></div>
+    </div>
+    <div class="transport">
+     <button id="play" type="button" aria-label="Play">▶</button>
+     <select id="episode" aria-label="Episode">
+      <option value="1">Episode 1</option><option value="2">Episode 2</option><option value="3">Episode 3</option>
+     </select>
+     <button id="audio" type="button" aria-label="Mute video" title="Mute video">🔊</button>
+     <output class="clock" id="clock"></output>
+     <select id="speed" aria-label="Playback speed">
+      <option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+     </select>
+    </div>
+    <div id="selection" class="selection" hidden>
+     <div class="selection-info"><strong id="selectionEpisode"></strong><span id="selectionTimes" class="times"></span></div>
+     <button id="adjust" type="button">Adjust</button>
+     <button id="exitClip" class="exit" type="button" aria-label="Exit highlight">×</button>
+    </div>
+    <div id="trim" class="trim" hidden>
+     <p class="trim-hint">Drag the left handle for Start, or the right for End.</p>
+     <div class="bounds">
+      <div>Start<output id="draftStart"></output></div>
+      <div>End<output id="draftEnd"></output></div>
+     </div>
+     <div class="trim-actions">
+      <button type="button" id="deleteClip" class="negative">Delete</button>
+      <button type="button" id="cancelTrim">Cancel</button>
+      <button type="button" id="saveTrim" class="primary">Save Changes</button>
+     </div>
+    </div>
+    <div class="actions" id="mainActions">
+     <button id="ratingButton" class="rating-button" type="button">Finish Review<small>Submit drama &amp; highlights</small></button>
+     <button id="addButton" class="primary tag-button" type="button">
+      <span class="tag-name"><span id="tagIcon" class="tag-icon" aria-hidden="true">＋</span><span id="tagName">Start Highlight</span></span>
+      <small id="tagTime" aria-hidden="true" hidden></small>
+     </button>
+    </div>
+   </div>
+  </div>
+  <div class="queue-empty" id="queueEmpty" hidden tabindex="-1">
+   <h2>All reviews submitted</h2>
+   <p>No more dramas in the queue.</p>
+  </div>
+  <div id="layer" class="layer" hidden>
+   <section id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1"></section>
+  </div>
+  <div id="toast" class="toast" role="status" hidden></div>
+ </section>
+</main>
+<script>
+'use strict';
+
+const get = id => document.getElementById(id);
+const video = get('footage');
+const reviewQueue = [
+  {id: 1, title: 'Sintel', source: 'https://media.w3.org/2010/05/sintel/trailer.mp4',
+    offsets: {1: 12, 2: 26, 3: 39}, durations: {1: 120, 2: 120, 3: 120}},
+  {id: 2, title: 'Big Buck Bunny', source: 'https://media.w3.org/2010/05/bunny/trailer.mp4',
+    offsets: {1: 0, 2: 11, 3: 22}, durations: {1: 100, 2: 100, 3: 100}}
+];
+const submittedReviews = [];
+let currentDrama = reviewQueue.shift();
+let durations = currentDrama.durations;
+let clips = [
+  {id: 1, episode: 1, start: 12, end: 57},
+  {id: 2, episode: 3, start: 34, end: 82}
+];
+let nextId = 3;
+let episode = 1;
+let position = 25;
+let view = null;
+let lastTrigger;
+let toastTimeout;
+let playback;
+let markStart = null;
+let selectedClip = null;
+let draft = null;
+
+function stamp(ticks) {
+  const rounded = Math.round(ticks);
+  const minutes = String(Math.floor(rounded / 600)).padStart(2, '0');
+  const seconds = String(Math.floor(rounded / 10) % 60).padStart(2, '0');
+  return minutes + ':' + seconds + '.' + rounded % 10;
+}
+
+function notify(message) {
+  get('toast').hidden = false;
+  get('toast').textContent = message;
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => { get('toast').hidden = true; }, 2200);
+}
+
+function renderPlayer() {
+  get('phone').dataset.episode = episode;
+  get('episode').value = episode;
+  get('seek').max = durations[episode] / 10;
+  get('seek').value = position / 10;
+  get('clock').textContent = stamp(position) + ' / ' + stamp(durations[episode]);
+  get('count').textContent = clips.length;
+  get('play').textContent = playback ? 'Ⅱ' : '▶';
+  get('play').setAttribute('aria-label', playback ? 'Pause' : 'Play');
+  get('stagePlay').hidden = !!playback || !!draft || markStart !== null;
+  get('audio').textContent = video.muted ? '🔇' : '🔊';
+  get('audio').setAttribute('aria-label', video.muted ? 'Unmute video' : 'Mute video');
+  get('audio').title = video.muted ? 'Unmute video' : 'Mute video';
+  const marking = markStart !== null;
+  get('addButton').classList.toggle('is-recording', marking);
+  get('marking').hidden = !marking;
+  get('tagName').textContent = marking ? 'End & Save' : 'Start Highlight';
+  get('tagIcon').textContent = marking ? '' : '＋';
+  get('tagTime').hidden = !marking;
+  get('episode').disabled = marking || !!draft;
+  get('ratingButton').disabled = marking;
+  get('clipsButton').disabled = marking || !!draft;
+  get('selection').hidden = !selectedClip || !!draft;
+  get('trim').hidden = !draft;
+  get('seekWrap').hidden = !!draft;
+  get('trimTrack').hidden = !draft;
+  get('mainActions').hidden = !!selectedClip;
+  if (marking) get('tagTime').textContent = stamp(markStart) + ' → ' + stamp(position);
+  if (selectedClip) {
+    get('selectionEpisode').textContent = 'Highlight · Episode ' + selectedClip.episode;
+    get('selectionTimes').textContent = stamp(selectedClip.start) + ' – ' + stamp(selectedClip.end);
+  }
+  if (draft) {
+    renderTrimTrack();
+    get('draftStart').textContent = stamp(draft.start);
+    get('draftEnd').textContent = stamp(draft.end);
+    get('saveTrim').disabled = draft.start === selectedClip.start && draft.end === selectedClip.end;
+  }
+  const range = marking ? {start: markStart, end: position} : draft || selectedClip;
+  get('seekWrap').classList.toggle('has-clip', !!selectedClip);
+  get('seekMark').hidden = !range;
+  get('seekRange').hidden = !range;
+  get('seekEnd').hidden = !selectedClip;
+  if (range) {
+    const duration = durations[episode];
+    get('seekWrap').style.setProperty('--at', range.start / duration);
+    get('seekWrap').style.setProperty('--end', range.end / duration);
+    get('seekWrap').style.setProperty('--span', Math.max(0, range.end - range.start) / duration);
+  }
+}
+
+function mediaOffset() {
+  return currentDrama.offsets[episode];
+}
+
+function readPosition() {
+  if (video.readyState < 1 || video.seeking) return position;
+  return Math.max(0, Math.min(durations[episode], Math.round((video.currentTime - mediaOffset()) * 10)));
+}
+
+function seekTo(ticks) {
+  position = ticks;
+  if (video.readyState >= 1) video.currentTime = mediaOffset() + ticks / 10;
+  renderPlayer();
+}
+
+function loadMedia() {
+  video.src = currentDrama.source;
+  video.load();
+}
+
+video.addEventListener('loadedmetadata', () => seekTo(position));
+video.addEventListener('error', () => {
+  stopPlayback();
+  notify('Video unavailable. Refresh to try again.');
+});
+
+function stopPlayback() {
+  if (playback) {
+    cancelAnimationFrame(playback.frame);
+    playback = null;
+  }
+  video.pause();
+  if (currentDrama) renderPlayer();
+}
+
+function startPlayback(from, to) {
+  stopPlayback();
+  seekTo(from);
+  video.playbackRate = Number(get('speed').value);
+  const session = {frame: 0, end: to};
+  playback = session;
+  renderPlayer();
+  video.play().then(() => {
+    if (playback !== session) return;
+    function followVideo() {
+      if (!video.seeking) {
+        position = readPosition();
+        if (position >= session.end || video.ended) {
+          stopPlayback();
+          seekTo(session.end);
+          return;
+        }
+        renderPlayer();
+      }
+      session.frame = requestAnimationFrame(followVideo);
+    }
+    session.frame = requestAnimationFrame(followVideo);
+  }).catch(() => {
+    if (playback !== session) return;
+    stopPlayback();
+    notify('Could not play video. Tap Play to retry.');
+  });
+}
+
+function showSheet(type, title, body, trigger) {
+  if (!view) lastTrigger = trigger || document.activeElement;
+  view = type;
+  get('sheet').innerHTML = '<div class="sheet-head"><h2 id="sheetTitle">' + title +
+    '</h2><button class="close" id="closeSheet" type="button" aria-label="Close">×</button></div>' + body;
+  get('layer').hidden = false;
+  get('player').inert = true;
+  get('sheet').scrollTop = 0;
+  get('sheet').focus();
+}
+
+function closeSheet() {
+  view = null;
+  get('layer').hidden = true;
+  get('player').inert = false;
+  if (lastTrigger) lastTrigger.focus();
+}
+
+function showClips() {
+  const rows = [...clips].sort((a, b) => a.episode - b.episode || a.start - b.start).map(clip =>
+    '<li><button type="button" class="clip-row" data-clip="' + clip.id + '">' +
+    '<span class="clip-icon" aria-hidden="true">▶</span><span><small>Episode ' + clip.episode +
+    ' · ' + ((clip.end - clip.start) / 10).toFixed(1) + ' s</small><span class="times">' +
+    stamp(clip.start) + ' – ' + stamp(clip.end) + '</span></span><span class="arrow" aria-hidden="true">›</span></button></li>'
+  ).join('');
+  showSheet('clips', 'Saved Highlights', '<p class="context">' + clips.length +
+    ' across all episodes</p>' + (clips.length ? '<ul class="clip-list">' + rows + '</ul>' :
+    '<p class="note">No highlights yet</p>'));
+}
+
+function openClip(clip) {
+  selectedClip = clip;
+  draft = null;
+  episode = clip.episode;
+  closeSheet();
+  startPlayback(clip.start, clip.end);
+  get('adjust').focus();
+}
+
+function renderTrimTrack() {
+  const track = get('trimTrack');
+  const duration = durations[episode];
+  track.style.setProperty('--left', 100 * draft.start / duration + '%');
+  track.style.setProperty('--right', 100 * draft.end / duration + '%');
+  track.style.setProperty('--cursor', 100 * position / duration + '%');
+  track.classList.toggle('compact', (draft.end - draft.start) * track.clientWidth / duration < 36);
+  for (const [id, value, min, max] of [
+    ['trimStart', draft.start, 0, draft.end - 1],
+    ['trimEnd', draft.end, draft.start + 1, duration]
+  ]) {
+    const handle = get(id);
+    handle.setAttribute('aria-valuemin', min / 10);
+    handle.setAttribute('aria-valuemax', max / 10);
+    handle.setAttribute('aria-valuenow', value / 10);
+    handle.setAttribute('aria-valuetext', stamp(value));
+  }
+}
+
+function moveBoundary(boundary, value) {
+  if (!draft) return;
+  stopPlayback();
+  const min = boundary === 'start' ? 0 : draft.start + 1;
+  const max = boundary === 'end' ? durations[episode] : draft.end - 1;
+  draft[boundary] = Math.max(min, Math.min(max, value));
+  seekTo(draft[boundary]);
+}
+
+function bindTrimHandle(id, boundary) {
+  const handle = get(id);
+  let drag;
+  handle.onpointerdown = event => {
+    if (event.button !== 0 || drag) return;
+    const width = get('trimTrack').getBoundingClientRect().width;
+    if (!width) return;
+    stopPlayback();
+    drag = {pointer: event.pointerId, x: event.clientX, value: draft[boundary], width};
+    handle.setPointerCapture(event.pointerId);
+    handle.focus({preventScroll: true});
+    event.preventDefault();
+  };
+  handle.onpointermove = event => {
+    if (!drag || event.pointerId !== drag.pointer) return;
+    const delta = (event.clientX - drag.x) / drag.width * durations[episode];
+    moveBoundary(boundary, Math.round(drag.value + delta));
+  };
+  handle.onlostpointercapture = () => { drag = null; };
+  handle.onkeydown = event => {
+    const direction = {ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1}[event.key];
+    if (direction === undefined && !['Home', 'End'].includes(event.key)) return;
+    const value = direction === undefined ?
+      (event.key === 'Home' ? 0 : durations[episode]) :
+      draft[boundary] + direction * (event.shiftKey ? 10 : 1);
+    event.preventDefault();
+    moveBoundary(boundary, value);
+  };
+}
+
+function finishTrim(save) {
+  stopPlayback();
+  if (save) Object.assign(selectedClip, draft);
+  draft = null;
+  seekTo(selectedClip.start);
+  get('adjust').focus();
+  if (save) notify('Highlight updated');
+}
+
+function showRating() {
+  stopPlayback();
+  const options = [
+    ['Recommended', 'Recommend', 'Add to premium dramas.'],
+    ['Not Recommended', 'Do Not Recommend', 'Submit highlights without recommending the drama.']
+  ];
+  const count = clips.length;
+  const summary = count + (count === 1 ? ' highlight' : ' highlights');
+  showSheet('rating', 'Submit Drama Review', '<p class="context">Submit your recommendation and ' + summary +
+    ' together. This drama will leave the queue after submission.</p>' +
+    '<fieldset class="confirm-options" aria-label="Recommendation">' + options.map(([value, label, note]) =>
+      '<label><input type="radio" name="rating" value="' + value + '"><span><strong>' + label +
+      '</strong><small>' + note + '</small></span></label>'
+    ).join('') + '</fieldset><button type="button" class="primary wide" id="confirmRating" disabled>Confirm &amp; Submit</button>');
+  get('sheet').onchange = event => {
+    if (event.target.name === 'rating') get('confirmRating').disabled = false;
+  };
+  get('confirmRating').onclick = () => {
+    const selected = get('sheet').querySelector('[name="rating"]:checked');
+    if (!selected) return;
+
+    get('confirmRating').disabled = true;
+    submittedReviews.push({
+      dramaId: currentDrama.id,
+      recommendation: selected.value,
+      highlights: clips.map(clip => ({...clip}))
+    });
+    currentDrama = reviewQueue.shift();
+    closeSheet();
+    clips = [];
+    if (!currentDrama) {
+      video.removeAttribute('src');
+      video.load();
+      get('player').hidden = true;
+      get('queueEmpty').hidden = false;
+      get('queueEmpty').focus();
+      notify('Review submitted');
+      return;
+    }
+
+    durations = currentDrama.durations;
+    episode = 1;
+    position = 0;
+    get('speed').value = '1';
+    get('dramaTitle').textContent = currentDrama.title;
+    loadMedia();
+    renderPlayer();
+    get('play').focus();
+    notify('Review submitted · Next drama');
+  };
+}
+
+function confirmDelete(clip) {
+  showSheet('delete', 'Delete this highlight?', '<p class="context">Episode ' + clip.episode + ' · ' +
+    stamp(clip.start) + ' – ' + stamp(clip.end) + '</p>' +
+    '<button id="deleteNow" type="button" class="primary wide">Delete Highlight</button>' +
+    '<button id="cancelDelete" type="button" class="wide">Cancel</button>');
+  get('closeSheet').onclick = closeSheet;
+  get('cancelDelete').onclick = closeSheet;
+  get('deleteNow').onclick = () => {
+    clips = clips.filter(item => item.id !== clip.id);
+    selectedClip = null;
+    draft = null;
+    renderPlayer();
+    closeSheet();
+    get('clipsButton').focus();
+    notify('Highlight deleted');
+  };
+}
+
+get('sheet').addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button || event.defaultPrevented) return;
+  if (button.id === 'closeSheet' && !button.onclick) closeSheet();
+  if (view === 'clips' && button.dataset.clip) {
+    openClip(clips.find(clip => clip.id === Number(button.dataset.clip)));
+  }
+});
+
+document.addEventListener('keydown', event => {
+  if (!view) return;
+  if (event.key === 'Escape') get('closeSheet').click();
+  if (event.key !== 'Tab') return;
+  const controls = [...get('sheet').querySelectorAll('button:not(:disabled), input:not(:disabled)')];
+  const first = controls[0], last = controls.at(-1);
+  if (event.shiftKey && [first, get('sheet')].includes(document.activeElement)) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+});
+
+get('seek').oninput = event => {
+  const next = Math.round(Number(event.target.value) * 10);
+  stopPlayback();
+  seekTo(Math.max(next, markStart ?? 0));
+};
+get('episode').onchange = event => {
+  stopPlayback();
+  episode = Number(event.target.value);
+  selectedClip = null;
+  seekTo(0);
+};
+get('speed').onchange = () => {
+  video.playbackRate = Number(get('speed').value);
+};
+get('play').onclick = () => {
+  if (playback) stopPlayback();
+  else if (selectedClip) {
+    const range = draft || selectedClip;
+    const from = position >= range.start && position < range.end ? position : range.start;
+    startPlayback(from, range.end);
+  } else if (position < durations[episode] || markStart === null) {
+    startPlayback(position === durations[episode] ? 0 : position, durations[episode]);
+  }
+};
+get('clipsButton').onclick = () => { stopPlayback(); showClips(); };
+get('stagePlay').onclick = () => get('play').click();
+get('audio').onclick = () => {
+  video.muted = !video.muted;
+  renderPlayer();
+};
+get('ratingButton').onclick = showRating;
+get('adjust').onclick = () => {
+  stopPlayback();
+  draft = {start: selectedClip.start, end: selectedClip.end};
+  seekTo(draft.start);
+  get('trimStart').focus();
+};
+get('exitClip').onclick = () => {
+  stopPlayback();
+  selectedClip = null;
+  renderPlayer();
+  get('clipsButton').focus();
+};
+bindTrimHandle('trimStart', 'start');
+bindTrimHandle('trimEnd', 'end');
+window.addEventListener('resize', () => { if (draft) renderTrimTrack(); });
+get('cancelTrim').onclick = () => finishTrim(false);
+get('saveTrim').onclick = () => finishTrim(true);
+get('deleteClip').onclick = () => {
+  stopPlayback();
+  confirmDelete(selectedClip);
+};
+get('cancelMark').onclick = () => {
+  markStart = null;
+  renderPlayer();
+  get('addButton').focus();
+};
+get('addButton').onclick = () => {
+  position = readPosition();
+  if (markStart === null) {
+    if (position >= durations[episode]) {
+      notify('Seek back to start a highlight');
+      return;
+    }
+    markStart = position;
+    if (!playback) startPlayback(position, durations[episode]);
+    else renderPlayer();
+    return;
+  }
+
+  if (position <= markStart) {
+    notify('Play forward to set an end time');
+    return;
+  }
+
+  clips.push({id: nextId++, episode, start: markStart, end: position});
+  markStart = null;
+  renderPlayer();
+  notify('Highlight saved');
+};
+loadMedia();
+renderPlayer();
+</script>
+</body>
+</html>
