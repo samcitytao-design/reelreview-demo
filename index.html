@@ -35,6 +35,7 @@ main {min-height:100svh; max-width:1020px; margin:auto; padding:24px 34px; displ
 .queue-empty p {margin:0; color:var(--sub); font-size:14px}
 .phone::before {content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg,#100d1bcf,transparent 27%,transparent 62%,#191321 85%)}
 .bar {display:flex; align-items:center; justify-content:space-between; gap:12px; padding:17px 15px}
+.language {flex-shrink:0; min-height:42px; max-width:112px; padding:0 5px; border:1px solid var(--edge); border-radius:9px; color:inherit; background:var(--surface); font-size:12px}
 .bar h2 {font-size:17px; line-height:1.2; margin:0; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
 .count {flex-shrink:0; display:flex; gap:8px; align-items:center; padding-inline:11px; background:#211a2eea; font-size:13px; font-weight:700}
 .count span {min-width:24px; padding:3px 5px; border-radius:6px; background:#4f3962; text-align:center; font-variant-numeric:tabular-nums}
@@ -117,79 +118,83 @@ main {min-height:100svh; max-width:1020px; margin:auto; padding:24px 34px; displ
  .guide h1 {font-size:36px}
  .guide .subtitle {margin-bottom:15px}
 }
-@media(max-width:365px) {.bar h2 {font-size:15px}.clock {font-size:10px}.controls {padding-inline:9px}}
+@media(max-width:365px) {.language {flex-shrink:0; min-height:42px; max-width:112px; padding:0 5px; border:1px solid var(--edge); border-radius:9px; color:inherit; background:var(--surface); font-size:12px}
+.bar h2 {font-size:15px}.clock {font-size:10px}.controls {padding-inline:9px}}
 </style>
 </head>
 <body>
 <main>
- <aside class="guide" aria-label="体验步骤">
+ <aside class="guide" aria-label="体验步骤" data-label="steps">
   <h1>ReelReview</h1>
-  <p class="subtitle">爽点与精品剧打标 · 交互演示</p>
+  <p class="subtitle"><span data-text="subtitle">爽点与精品剧打标 · 交互演示</span></p>
   <ol>
-   <li><strong>在右下角标片段</strong>看到片段开头点 Start Highlight，播到结尾点同一位置的 End &amp; Save。</li>
-   <li><strong>在右上角管理片段</strong>打开 Clips，点整条片段直接回看。需要改时间时，在播放器点 Adjust。</li>
-   <li><strong>最后在左下角提交整部剧</strong>选择推荐或不推荐，确认后连同全部已标片段入库，并打开下一部剧。</li>
+   <li><strong><span data-text="guideMark">在右下角标片段</span></strong><span data-text="guideMarkTip">看到片段开头点「开始打标」，播到结尾点同一位置的「结束并保存」。</span></li>
+   <li><strong><span data-text="guideClips">在右上角管理片段</span></strong><span data-text="guideClipsTip">打开「片段」，点一条直接回看。需要改时间时，在播放器点「调整」。</span></li>
+   <li><strong><span data-text="guideSubmit">最后在左下角提交整部剧</span></strong><span data-text="guideSubmitTip">选择推荐或不推荐，确认后连同全部已标片段提交，并打开下一部剧。</span></li>
   </ol>
-  <footer>演示使用两部开放许可动画的预告片，提交仅在本次演示中生效，刷新可重试。<br>
-   片源 <a href="https://durian.blender.org/" target="_blank" rel="noopener">Sintel</a> 与
+  <footer><span data-text="demoNote">演示使用开放许可动画的预告片。提交仅在本次演示中生效，刷新可重试。</span><br>
+   <span data-text="source">片源</span> <a href="https://durian.blender.org/" target="_blank" rel="noopener">Sintel</a> <span data-text="and">与</span>
    <a href="https://peach.blender.org/" target="_blank" rel="noopener">Big Buck Bunny</a> © Blender Foundation，
    <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>。</footer>
  </aside>
- <section class="phone" id="phone" aria-label="ReelReview 播放页" data-episode="1">
-  <video id="footage" class="frame" preload="auto" playsinline disablepictureinpicture aria-label="Demo video"></video>
+ <section class="phone" id="phone" aria-label="ReelReview 播放页" data-label="player" data-episode="1">
+  <video id="footage" class="frame" preload="auto" playsinline disablepictureinpicture aria-label="演示视频" data-label="video"></video>
   <div class="player" id="player">
    <header class="bar">
     <h2 id="dramaTitle">Sintel</h2>
-    <button id="clipsButton" class="count" type="button">Clips <span id="count">2</span></button>
+    <select id="language" class="language" aria-label="语言 / Bahasa">
+     <option value="zh-CN" lang="zh-CN">中文</option><option value="id" lang="id">Bahasa Indonesia</option>
+    </select>
+    <button id="clipsButton" class="count" type="button"><span data-text="clips">片段</span> <span id="count">2</span></button>
    </header>
-   <button class="stage-play" id="stagePlay" type="button" aria-label="Play video">▶</button>
+   <button class="stage-play" id="stagePlay" type="button" aria-label="播放" data-label="play">▶</button>
    <div class="controls">
     <div id="marking" class="marking" hidden>
-     <span id="recordingLabel" role="status"><span aria-hidden="true">●</span> Marking highlight</span>
-     <button id="cancelMark" type="button">Cancel</button>
+     <span id="recordingLabel" role="status"><span aria-hidden="true">●</span> <span data-text="marking">正在打标</span></span>
+     <button id="cancelMark" type="button"><span data-text="cancel">取消</span></button>
     </div>
     <div class="seek-wrap" id="seekWrap">
-     <input class="meter" id="seek" type="range" min="0" max="12" step="0.1" value="2.5" aria-label="Playback position">
+     <input class="meter" id="seek" type="range" min="0" max="12" step="0.1" value="2.5" aria-label="播放进度" data-label="seek">
      <span id="seekRange" class="seek-range" aria-hidden="true" hidden></span>
      <span id="seekMark" class="seek-mark" aria-hidden="true" hidden></span>
      <span id="seekEnd" class="seek-mark finish" aria-hidden="true" hidden></span>
     </div>
-    <div class="trim-track" id="trimTrack" aria-label="Highlight range" hidden>
+    <div class="trim-track" id="trimTrack" aria-label="片段范围" data-label="range" hidden>
      <div class="trim-rail" aria-hidden="true"></div>
      <div class="trim-span" aria-hidden="true"></div>
      <div class="trim-cursor" aria-hidden="true"></div>
-     <div class="trim-handle" id="trimStart" role="slider" aria-label="Start time" tabindex="0"></div>
-     <div class="trim-handle" id="trimEnd" role="slider" aria-label="End time" tabindex="0"></div>
+     <div class="trim-handle" id="trimStart" role="slider" aria-label="开始时间" data-label="startTime" tabindex="0"></div>
+     <div class="trim-handle" id="trimEnd" role="slider" aria-label="结束时间" data-label="endTime" tabindex="0"></div>
     </div>
     <div class="transport">
      <button id="play" type="button" aria-label="Play">▶</button>
-     <select id="episode" aria-label="Episode">
+     <select id="episode" aria-label="集数" data-label="episodeLabel">
       <option value="1">Episode 1</option><option value="2">Episode 2</option><option value="3">Episode 3</option>
      </select>
      <output class="clock" id="clock"></output>
-     <select id="speed" aria-label="Playback speed">
+     <select id="speed" aria-label="播放速度" data-label="speed">
       <option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option>
      </select>
     </div>
     <div id="selection" class="selection" hidden>
      <div class="selection-info"><strong id="selectionEpisode"></strong><span id="selectionTimes" class="times"></span></div>
-     <button id="adjust" type="button">Adjust</button>
-     <button id="exitClip" class="exit" type="button" aria-label="Exit highlight">×</button>
+     <button id="adjust" type="button"><span data-text="adjust">调整</span></button>
+     <button id="exitClip" class="exit" type="button" aria-label="退出片段回看" data-label="exit">×</button>
     </div>
     <div id="trim" class="trim" hidden>
-     <p class="trim-hint">Drag the left handle for Start, or the right for End.</p>
+     <p class="trim-hint"><span data-text="trimTip">拖左手柄改起点，拖右手柄改终点。</span></p>
      <div class="bounds">
-      <div>Start<output id="draftStart"></output></div>
-      <div>End<output id="draftEnd"></output></div>
+      <div><span data-text="start">开始时间</span><output id="draftStart"></output></div>
+      <div><span data-text="end">结束时间</span><output id="draftEnd"></output></div>
      </div>
      <div class="trim-actions">
-      <button type="button" id="deleteClip" class="negative">Delete</button>
-      <button type="button" id="cancelTrim">Cancel</button>
-      <button type="button" id="saveTrim" class="primary">Save Changes</button>
+      <button type="button" id="deleteClip" class="negative"><span data-text="delete">删除</span></button>
+      <button type="button" id="cancelTrim"><span data-text="cancel">取消</span></button>
+      <button type="button" id="saveTrim" class="primary"><span data-text="saveChanges">保存调整</span></button>
      </div>
     </div>
     <div class="actions" id="mainActions">
-     <button id="ratingButton" class="rating-button" type="button">Finish Review<small>Submit drama &amp; highlights</small></button>
+     <button id="ratingButton" class="rating-button" type="button"><span data-text="finish">完成审核</span><small><span data-text="finishTip">提交整剧和片段</span></small></button>
      <button id="addButton" class="primary tag-button" type="button">
       <span class="tag-name"><span id="tagIcon" class="tag-icon" aria-hidden="true">＋</span><span id="tagName">Start Highlight</span></span>
       <small id="tagTime" aria-hidden="true" hidden></small>
@@ -198,8 +203,8 @@ main {min-height:100svh; max-width:1020px; margin:auto; padding:24px 34px; displ
    </div>
   </div>
   <div class="queue-empty" id="queueEmpty" hidden tabindex="-1">
-   <h2>All reviews submitted</h2>
-   <p>No more dramas in the queue.</p>
+   <h2><span data-text="allDone">全部审核已提交</span></h2>
+   <p><span data-text="queueEmpty">待审核队列已清空。</span></p>
   </div>
   <div id="layer" class="layer" hidden>
    <section id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1"></section>
@@ -212,6 +217,285 @@ main {min-height:100svh; max-width:1020px; margin:auto; padding:24px 34px; displ
 
 const get = id => document.getElementById(id);
 const video = get('footage');
+const messages = {
+  "subtitle": {
+    "zh-CN": "爽点与精品剧打标 · 交互演示",
+    "id": "Demo penandaan cuplikan dan rekomendasi drama"
+  },
+  "guideMark": {
+    "zh-CN": "在右下角标片段",
+    "id": "Tandai cuplikan dari kanan bawah"
+  },
+  "guideMarkTip": {
+    "zh-CN": "看到片段开头点「开始打标」，播到结尾点同一位置的「结束并保存」。",
+    "id": "Ketuk Mulai Tandai di awal cuplikan. Saat sampai di akhir, ketuk Selesai & Simpan di tempat yang sama."
+  },
+  "guideClips": {
+    "zh-CN": "在右上角管理片段",
+    "id": "Kelola cuplikan dari kanan atas"
+  },
+  "guideClipsTip": {
+    "zh-CN": "打开「片段」，点一条直接回看。需要改时间时，在播放器点「调整」。",
+    "id": "Buka Cuplikan, lalu ketuk salah satu untuk memutarnya. Ketuk Sesuaikan di pemutar untuk mengubah waktunya."
+  },
+  "guideSubmit": {
+    "zh-CN": "最后在左下角提交整部剧",
+    "id": "Kirim ulasan drama dari kiri bawah"
+  },
+  "guideSubmitTip": {
+    "zh-CN": "选择推荐或不推荐，确认后连同全部已标片段提交，并打开下一部剧。",
+    "id": "Pilih rekomendasi, lalu kirim bersama semua cuplikan yang ditandai. Drama berikutnya akan terbuka."
+  },
+  "demoNote": {
+    "zh-CN": "演示使用开放许可动画的预告片。提交仅在本次演示中生效，刷新可重试。",
+    "id": "Demo memakai trailer animasi berlisensi terbuka. Hasil hanya berlaku selama sesi ini. Muat ulang untuk mencoba lagi."
+  },
+  "source": {
+    "zh-CN": "片源",
+    "id": "Sumber video"
+  },
+  "and": {
+    "zh-CN": "与",
+    "id": "dan"
+  },
+  "clips": {
+    "zh-CN": "片段",
+    "id": "Cuplikan"
+  },
+  "marking": {
+    "zh-CN": "正在打标",
+    "id": "Sedang menandai"
+  },
+  "cancel": {
+    "zh-CN": "取消",
+    "id": "Batal"
+  },
+  "adjust": {
+    "zh-CN": "调整",
+    "id": "Sesuaikan"
+  },
+  "trimTip": {
+    "zh-CN": "拖左手柄改起点，拖右手柄改终点。",
+    "id": "Geser pegangan kiri untuk waktu mulai dan pegangan kanan untuk waktu akhir."
+  },
+  "start": {
+    "zh-CN": "开始时间",
+    "id": "Waktu mulai"
+  },
+  "end": {
+    "zh-CN": "结束时间",
+    "id": "Waktu akhir"
+  },
+  "delete": {
+    "zh-CN": "删除",
+    "id": "Hapus"
+  },
+  "saveChanges": {
+    "zh-CN": "保存调整",
+    "id": "Simpan Perubahan"
+  },
+  "finish": {
+    "zh-CN": "完成审核",
+    "id": "Selesaikan Ulasan"
+  },
+  "finishTip": {
+    "zh-CN": "提交整剧和片段",
+    "id": "Kirim drama dan cuplikan"
+  },
+  "allDone": {
+    "zh-CN": "全部审核已提交",
+    "id": "Semua ulasan telah dikirim"
+  },
+  "queueEmpty": {
+    "zh-CN": "待审核队列已清空。",
+    "id": "Tidak ada drama lagi dalam antrean."
+  },
+  "steps": {
+    "zh-CN": "体验步骤",
+    "id": "Cara mencoba"
+  },
+  "player": {
+    "zh-CN": "ReelReview 播放页",
+    "id": "Pemutar ReelReview"
+  },
+  "video": {
+    "zh-CN": "演示视频",
+    "id": "Video demo"
+  },
+  "play": {
+    "zh-CN": "播放",
+    "id": "Putar"
+  },
+  "seek": {
+    "zh-CN": "播放进度",
+    "id": "Posisi pemutaran"
+  },
+  "range": {
+    "zh-CN": "片段范围",
+    "id": "Rentang cuplikan"
+  },
+  "startTime": {
+    "zh-CN": "开始时间",
+    "id": "Waktu mulai"
+  },
+  "endTime": {
+    "zh-CN": "结束时间",
+    "id": "Waktu akhir"
+  },
+  "episodeLabel": {
+    "zh-CN": "集数",
+    "id": "Episode"
+  },
+  "speed": {
+    "zh-CN": "播放速度",
+    "id": "Kecepatan pemutaran"
+  },
+  "exit": {
+    "zh-CN": "退出片段回看",
+    "id": "Keluar dari cuplikan"
+  },
+  "title": {
+    "zh-CN": "ReelReview · 打标交互演示",
+    "id": "ReelReview · Demo penandaan"
+  },
+  "pause": {
+    "zh-CN": "暂停",
+    "id": "Jeda"
+  },
+  "startMark": {
+    "zh-CN": "开始打标",
+    "id": "Mulai Tandai"
+  },
+  "endMark": {
+    "zh-CN": "结束并保存",
+    "id": "Selesai & Simpan"
+  },
+  "episode": {
+    "zh-CN": "第 {n} 集",
+    "id": "Episode {n}"
+  },
+  "preview": {
+    "zh-CN": "片段回看",
+    "id": "Pratinjau cuplikan"
+  },
+  "seconds": {
+    "zh-CN": "{n} 秒",
+    "id": "{n} dtk"
+  },
+  "clipCount": {
+    "zh-CN": "全剧共 {n} 个片段",
+    "id": "{n} cuplikan dari semua episode"
+  },
+  "savedClips": {
+    "zh-CN": "已标片段",
+    "id": "Cuplikan Tersimpan"
+  },
+  "noClips": {
+    "zh-CN": "暂无已标片段",
+    "id": "Belum ada cuplikan"
+  },
+  "close": {
+    "zh-CN": "关闭",
+    "id": "Tutup"
+  },
+  "recommendLabel": {
+    "zh-CN": "推荐选项",
+    "id": "Pilihan rekomendasi"
+  },
+  "recommend": {
+    "zh-CN": "推荐",
+    "id": "Rekomendasikan"
+  },
+  "recommendNote": {
+    "zh-CN": "加入精品剧。",
+    "id": "Tambahkan ke drama pilihan."
+  },
+  "doNotRecommend": {
+    "zh-CN": "不推荐",
+    "id": "Jangan Rekomendasikan"
+  },
+  "doNotRecommendNote": {
+    "zh-CN": "仍会提交已标片段。",
+    "id": "Cuplikan tetap dikirim."
+  },
+  "submitReview": {
+    "zh-CN": "提交整剧审核",
+    "id": "Kirim Ulasan Drama"
+  },
+  "submitSummary": {
+    "zh-CN": "推荐结论将与 {n} 个片段一起提交。提交成功后，这部剧会移出待审核队列。",
+    "id": "Rekomendasi dan {n} cuplikan akan dikirim bersama. Setelah dikirim, drama ini akan keluar dari antrean."
+  },
+  "confirmSubmit": {
+    "zh-CN": "确认并提交",
+    "id": "Konfirmasi & Kirim"
+  },
+  "deleteQuestion": {
+    "zh-CN": "删除这个片段？",
+    "id": "Hapus cuplikan ini?"
+  },
+  "confirmDelete": {
+    "zh-CN": "删除片段",
+    "id": "Hapus Cuplikan"
+  },
+  "videoError": {
+    "zh-CN": "视频暂时无法加载，请刷新后重试。",
+    "id": "Video gagal dimuat. Muat ulang halaman untuk mencoba lagi."
+  },
+  "playError": {
+    "zh-CN": "无法播放，请点播放重试。",
+    "id": "Video tidak dapat diputar. Ketuk Putar untuk mencoba lagi."
+  },
+  "updated": {
+    "zh-CN": "片段已更新",
+    "id": "Cuplikan diperbarui"
+  },
+  "submitted": {
+    "zh-CN": "审核已提交",
+    "id": "Ulasan telah dikirim"
+  },
+  "nextDrama": {
+    "zh-CN": "审核已提交，已打开下一部剧",
+    "id": "Ulasan telah dikirim. Drama berikutnya dibuka."
+  },
+  "deleted": {
+    "zh-CN": "片段已删除",
+    "id": "Cuplikan dihapus"
+  },
+  "seekBack": {
+    "zh-CN": "请把进度拖回片段起点",
+    "id": "Geser posisi mundur untuk menandai awal cuplikan"
+  },
+  "playForward": {
+    "zh-CN": "请继续播放，再标记结束时间",
+    "id": "Lanjutkan pemutaran sebelum menandai waktu akhir"
+  },
+  "saved": {
+    "zh-CN": "片段已保存",
+    "id": "Cuplikan disimpan"
+  }
+};
+const requestedLanguage = new URLSearchParams(location.search).get('lang');
+let savedLanguage;
+try { savedLanguage = localStorage.getItem('reelreview-language'); } catch {}
+const validLanguage = value => value === 'id' || value === 'zh-CN';
+let language = validLanguage(requestedLanguage) ? requestedLanguage :
+  validLanguage(savedLanguage) ? savedLanguage : 'zh-CN';
+
+function t(key, n) {
+  return messages[key][language].replace('{n}', n ?? '');
+}
+
+function renderLanguage() {
+  document.documentElement.lang = language;
+  document.title = t('title');
+  get('language').value = language;
+  document.querySelectorAll('[data-text]').forEach(el => { el.textContent = t(el.dataset.text); });
+  document.querySelectorAll('[data-label]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.label)); });
+  for (const option of get('episode').options) option.textContent = t('episode', option.value);
+  if (currentDrama) renderPlayer();
+}
+
 const reviewQueue = [
   {id: 1, title: 'Sintel', source: 'https://media.w3.org/2010/05/sintel/trailer.mp4',
     offsets: {1: 12, 2: 26, 3: 39}, durations: {1: 120, 2: 120, 3: 120}},
@@ -258,12 +542,12 @@ function renderPlayer() {
   get('clock').textContent = stamp(position) + ' / ' + stamp(durations[episode]);
   get('count').textContent = clips.length;
   get('play').textContent = playback ? 'Ⅱ' : '▶';
-  get('play').setAttribute('aria-label', playback ? 'Pause' : 'Play');
+  get('play').setAttribute('aria-label', t(playback ? 'pause' : 'play'));
   get('stagePlay').hidden = !!playback || !!draft || markStart !== null;
   const marking = markStart !== null;
   get('addButton').classList.toggle('is-recording', marking);
   get('marking').hidden = !marking;
-  get('tagName').textContent = marking ? 'End & Save' : 'Start Highlight';
+  get('tagName').textContent = t(marking ? 'endMark' : 'startMark');
   get('tagIcon').textContent = marking ? '' : '＋';
   get('tagTime').hidden = !marking;
   get('episode').disabled = marking || !!draft;
@@ -276,7 +560,7 @@ function renderPlayer() {
   get('mainActions').hidden = !!selectedClip;
   if (marking) get('tagTime').textContent = stamp(markStart) + ' → ' + stamp(position);
   if (selectedClip) {
-    get('selectionEpisode').textContent = 'Highlight · Episode ' + selectedClip.episode;
+    get('selectionEpisode').textContent = t('preview') + ' · ' + t('episode', selectedClip.episode);
     get('selectionTimes').textContent = stamp(selectedClip.start) + ' – ' + stamp(selectedClip.end);
   }
   if (draft) {
@@ -321,7 +605,7 @@ function loadMedia() {
 video.addEventListener('loadedmetadata', () => seekTo(position));
 video.addEventListener('error', () => {
   stopPlayback();
-  notify('Video unavailable. Refresh to try again.');
+  notify(t('videoError'));
 });
 
 function stopPlayback() {
@@ -358,7 +642,7 @@ function startPlayback(from, to) {
   }).catch(() => {
     if (playback !== session) return;
     stopPlayback();
-    notify('Could not play video. Tap Play to retry.');
+    notify(t('playError'));
   });
 }
 
@@ -366,7 +650,7 @@ function showSheet(type, title, body, trigger) {
   if (!view) lastTrigger = trigger || document.activeElement;
   view = type;
   get('sheet').innerHTML = '<div class="sheet-head"><h2 id="sheetTitle">' + title +
-    '</h2><button class="close" id="closeSheet" type="button" aria-label="Close">×</button></div>' + body;
+    '</h2><button class="close" id="closeSheet" type="button" aria-label="' + t('close') + '">×</button></div>' + body;
   get('layer').hidden = false;
   get('player').inert = true;
   get('sheet').scrollTop = 0;
@@ -383,13 +667,13 @@ function closeSheet() {
 function showClips() {
   const rows = [...clips].sort((a, b) => a.episode - b.episode || a.start - b.start).map(clip =>
     '<li><button type="button" class="clip-row" data-clip="' + clip.id + '">' +
-    '<span class="clip-icon" aria-hidden="true">▶</span><span><small>Episode ' + clip.episode +
-    ' · ' + ((clip.end - clip.start) / 10).toFixed(1) + ' s</small><span class="times">' +
+    '<span class="clip-icon" aria-hidden="true">▶</span><span><small>' + t('episode', clip.episode) +
+    ' · ' + t('seconds', ((clip.end - clip.start) / 10).toFixed(1)) + '</small><span class="times">' +
     stamp(clip.start) + ' – ' + stamp(clip.end) + '</span></span><span class="arrow" aria-hidden="true">›</span></button></li>'
   ).join('');
-  showSheet('clips', 'Saved Highlights', '<p class="context">' + clips.length +
-    ' across all episodes</p>' + (clips.length ? '<ul class="clip-list">' + rows + '</ul>' :
-    '<p class="note">No highlights yet</p>'));
+  showSheet('clips', t('savedClips'), '<p class="context">' + t('clipCount', clips.length) +
+    '</p>' + (clips.length ? '<ul class="clip-list">' + rows + '</ul>' :
+    '<p class="note">' + t('noClips') + '</p>'));
 }
 
 function openClip(clip) {
@@ -465,23 +749,20 @@ function finishTrim(save) {
   draft = null;
   seekTo(selectedClip.start);
   get('adjust').focus();
-  if (save) notify('Highlight updated');
+  if (save) notify(t('updated'));
 }
 
 function showRating() {
   stopPlayback();
   const options = [
-    ['Recommended', 'Recommend', 'Add to premium dramas.'],
-    ['Not Recommended', 'Do Not Recommend', 'Submit highlights without recommending the drama.']
+    ['Recommended', t('recommend'), t('recommendNote')],
+    ['Not Recommended', t('doNotRecommend'), t('doNotRecommendNote')]
   ];
-  const count = clips.length;
-  const summary = count + (count === 1 ? ' highlight' : ' highlights');
-  showSheet('rating', 'Submit Drama Review', '<p class="context">Submit your recommendation and ' + summary +
-    ' together. This drama will leave the queue after submission.</p>' +
-    '<fieldset class="confirm-options" aria-label="Recommendation">' + options.map(([value, label, note]) =>
+  showSheet('rating', t('submitReview'), '<p class="context">' + t('submitSummary', clips.length) + '</p>' +
+    '<fieldset class="confirm-options" aria-label="' + t('recommendLabel') + '">' + options.map(([value, label, note]) =>
       '<label><input type="radio" name="rating" value="' + value + '"><span><strong>' + label +
       '</strong><small>' + note + '</small></span></label>'
-    ).join('') + '</fieldset><button type="button" class="primary wide" id="confirmRating" disabled>Confirm &amp; Submit</button>');
+    ).join('') + '</fieldset><button type="button" class="primary wide" id="confirmRating" disabled>' + t('confirmSubmit') + '</button>');
   get('sheet').onchange = event => {
     if (event.target.name === 'rating') get('confirmRating').disabled = false;
   };
@@ -504,7 +785,7 @@ function showRating() {
       get('player').hidden = true;
       get('queueEmpty').hidden = false;
       get('queueEmpty').focus();
-      notify('Review submitted');
+      notify(t('submitted'));
       return;
     }
 
@@ -516,15 +797,15 @@ function showRating() {
     loadMedia();
     renderPlayer();
     get('play').focus();
-    notify('Review submitted · Next drama');
+    notify(t('nextDrama'));
   };
 }
 
 function confirmDelete(clip) {
-  showSheet('delete', 'Delete this highlight?', '<p class="context">Episode ' + clip.episode + ' · ' +
+  showSheet('delete', t('deleteQuestion'), '<p class="context">' + t('episode', clip.episode) + ' · ' +
     stamp(clip.start) + ' – ' + stamp(clip.end) + '</p>' +
-    '<button id="deleteNow" type="button" class="primary wide">Delete Highlight</button>' +
-    '<button id="cancelDelete" type="button" class="wide">Cancel</button>');
+    '<button id="deleteNow" type="button" class="primary wide">' + t('confirmDelete') + '</button>' +
+    '<button id="cancelDelete" type="button" class="wide">' + t('cancel') + '</button>');
   get('closeSheet').onclick = closeSheet;
   get('cancelDelete').onclick = closeSheet;
   get('deleteNow').onclick = () => {
@@ -534,7 +815,7 @@ function confirmDelete(clip) {
     renderPlayer();
     closeSheet();
     get('clipsButton').focus();
-    notify('Highlight deleted');
+    notify(t('deleted'));
   };
 }
 
@@ -619,7 +900,7 @@ get('addButton').onclick = () => {
   position = readPosition();
   if (markStart === null) {
     if (position >= durations[episode]) {
-      notify('Seek back to start a highlight');
+      notify(t('seekBack'));
       return;
     }
     markStart = position;
@@ -629,17 +910,25 @@ get('addButton').onclick = () => {
   }
 
   if (position <= markStart) {
-    notify('Play forward to set an end time');
+    notify(t('playForward'));
     return;
   }
 
   clips.push({id: nextId++, episode, start: markStart, end: position});
   markStart = null;
   renderPlayer();
-  notify('Highlight saved');
+  notify(t('saved'));
 };
+get('language').onchange = event => {
+  language = event.target.value;
+  try { localStorage.setItem('reelreview-language', language); } catch {}
+  const url = new URL(location.href);
+  url.searchParams.set('lang', language);
+  try { history.replaceState(null, '', url); } catch {}
+  renderLanguage();
+};
+renderLanguage();
 loadMedia();
-renderPlayer();
 </script>
 </body>
 </html>
