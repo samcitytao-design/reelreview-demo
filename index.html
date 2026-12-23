@@ -166,7 +166,6 @@ main {min-height:100svh; max-width:1020px; margin:auto; padding:24px 34px; displ
      <select id="episode" aria-label="Episode">
       <option value="1">Episode 1</option><option value="2">Episode 2</option><option value="3">Episode 3</option>
      </select>
-     <button id="audio" type="button" aria-label="Mute video" title="Mute video">🔊</button>
      <output class="clock" id="clock"></output>
      <select id="speed" aria-label="Playback speed">
       <option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option>
@@ -261,9 +260,6 @@ function renderPlayer() {
   get('play').textContent = playback ? 'Ⅱ' : '▶';
   get('play').setAttribute('aria-label', playback ? 'Pause' : 'Play');
   get('stagePlay').hidden = !!playback || !!draft || markStart !== null;
-  get('audio').textContent = video.muted ? '🔇' : '🔊';
-  get('audio').setAttribute('aria-label', video.muted ? 'Unmute video' : 'Mute video');
-  get('audio').title = video.muted ? 'Unmute video' : 'Mute video';
   const marking = markStart !== null;
   get('addButton').classList.toggle('is-recording', marking);
   get('marking').hidden = !marking;
@@ -592,10 +588,6 @@ get('play').onclick = () => {
 };
 get('clipsButton').onclick = () => { stopPlayback(); showClips(); };
 get('stagePlay').onclick = () => get('play').click();
-get('audio').onclick = () => {
-  video.muted = !video.muted;
-  renderPlayer();
-};
 get('ratingButton').onclick = showRating;
 get('adjust').onclick = () => {
   stopPlayback();
