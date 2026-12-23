@@ -41,7 +41,7 @@ main {min-height:calc(100svh - 58px); max-width:1020px; margin:auto; padding:24p
 .count {flex-shrink:0; display:flex; gap:8px; align-items:center; padding-inline:11px; background:#211a2eea; font-size:13px; font-weight:700}
 .count span {min-width:24px; padding:3px 5px; border-radius:6px; background:#4f3962; text-align:center; font-variant-numeric:tabular-nums}
 .controls {padding:0 14px 18px; padding-bottom:max(18px,env(safe-area-inset-bottom))}
-.meter {width:100%; cursor:pointer; accent-color:var(--accent); margin:0 0 8px}
+.meter {display:block; height:16px; width:100%; cursor:pointer; accent-color:var(--accent); margin:0 0 8px}
 .transport {display:flex; align-items:center; gap:7px; margin-bottom:12px}
 .transport button {min-width:41px; padding-inline:9px}
 .transport select {min-height:40px; padding:5px; border:1px solid var(--edge); border-radius:9px; background:var(--surface); color:inherit; font-size:12px}
@@ -60,8 +60,10 @@ main {min-height:calc(100svh - 58px); max-width:1020px; margin:auto; padding:24p
 .marking span {font-size:12px; font-weight:650; display:flex; gap:7px; align-items:center}
 .marking button {min-height:35px; padding:4px 10px; font-size:12px; background:#251a2b}
 .seek-wrap {position:relative}
-.seek-mark {position:absolute; pointer-events:none; top:4px; left:calc(7px + (100% - 14px) * var(--at)); width:2px; height:12px; background:#ffd1e7; box-shadow:0 0 5px #ff98cd; border-radius:2px}
-.seek-range {position:absolute; pointer-events:none; top:8px; height:4px; left:calc(7px + (100% - 14px) * var(--at)); width:calc((100% - 14px) * var(--span)); background:#ffa4d1; border-radius:2px}
+.saved-ranges {position:absolute; inset:0 7px; pointer-events:none}
+.saved-range {position:absolute; top:5px; height:6px; min-width:2px; left:var(--left); right:calc(100% - var(--right)); border-radius:2px; background:#f55367}
+.seek-mark {position:absolute; pointer-events:none; top:2px; left:calc(7px + (100% - 14px) * var(--at)); width:2px; height:12px; background:#ffadb8; border-radius:2px}
+.seek-range {position:absolute; pointer-events:none; top:5px; height:6px; left:calc(7px + (100% - 14px) * var(--at)); width:calc((100% - 14px) * var(--span)); background:#ff8494; border-radius:2px}
 .rating-button small {color:var(--sub); font-size:11px; font-weight:500}
 .layer {position:absolute; inset:0; display:flex; align-items:flex-end; background:#0c0814a6}
 .sheet {width:100%; max-height:94%; overflow:auto; border-radius:22px 22px 0 0; padding:16px 16px max(20px,env(safe-area-inset-bottom)); background:var(--surface); border:1px solid #51425e; box-shadow:0 -8px 35px #0a06145c}
@@ -104,7 +106,7 @@ main {min-height:calc(100svh - 58px); max-width:1020px; margin:auto; padding:24p
 .trim-actions button {font-size:12px; min-height:41px}
 .trim-actions .primary {margin-left:auto}
 .seek-mark.finish {left:calc(7px + (100% - 14px) * var(--end))}
-.seek-wrap.has-clip .seek-range,.seek-wrap.has-clip .seek-mark {background:#e7c9ff}
+.seek-wrap.has-clip .seek-range {background:#f55367}
 .confirm-options {border:0; padding:0; margin:0; display:grid; gap:8px}
 .confirm-options label {display:flex; align-items:center; gap:10px; padding:12px 10px; background:var(--raised); border:1px solid var(--edge); border-radius:12px; cursor:pointer}
 .confirm-options label:has(input:checked) {border-color:var(--accent); background:#412f50}
@@ -160,6 +162,7 @@ main {min-height:calc(100svh - 58px); max-width:1020px; margin:auto; padding:24p
     </div>
     <div class="seek-wrap" id="seekWrap">
      <input class="meter" id="seek" type="range" min="0" max="12" step="0.1" value="2.5" aria-label="播放进度" data-label="seek">
+     <div id="savedRanges" class="saved-ranges" aria-hidden="true"></div>
      <span id="seekRange" class="seek-range" aria-hidden="true" hidden></span>
      <span id="seekMark" class="seek-mark" aria-hidden="true" hidden></span>
      <span id="seekEnd" class="seek-mark finish" aria-hidden="true" hidden></span>
@@ -524,6 +527,7 @@ let playback;
 let markStart = null;
 let selectedClip = null;
 let draft = null;
+let renderedRanges = null;
 
 function stamp(ticks) {
   const rounded = Math.round(ticks);
@@ -546,6 +550,7 @@ function renderPlayer() {
   get('seek').value = position / 10;
   get('clock').textContent = stamp(position) + ' / ' + stamp(durations[episode]);
   get('count').textContent = clips.length;
+  renderSavedRanges();
   get('play').textContent = playback ? 'Ⅱ' : '▶';
   get('play').setAttribute('aria-label', t(playback ? 'pause' : 'play'));
   get('stagePlay').hidden = !!playback || !!draft || markStart !== null;
@@ -585,6 +590,21 @@ function renderPlayer() {
     get('seekWrap').style.setProperty('--end', range.end / duration);
     get('seekWrap').style.setProperty('--span', Math.max(0, range.end - range.start) / duration);
   }
+}
+
+function renderSavedRanges() {
+  const duration = durations[episode];
+  const ranges = clips.filter(clip => clip.episode === episode);
+  const signature = [episode, duration, ...ranges.map(clip => clip.start + '-' + clip.end)].join(':');
+  if (signature === renderedRanges) return;
+  renderedRanges = signature;
+  get('savedRanges').replaceChildren(...ranges.map(clip => {
+    const segment = document.createElement('span');
+    segment.className = 'saved-range';
+    segment.style.setProperty('--left', 100 * clip.start / duration + '%');
+    segment.style.setProperty('--right', 100 * clip.end / duration + '%');
+    return segment;
+  }));
 }
 
 function mediaOffset() {
@@ -854,8 +874,9 @@ get('seek').oninput = event => {
   seekTo(Math.max(next, markStart ?? 0));
 };
 get('episode').onchange = event => {
+  const nextEpisode = Number(event.target.value);
   stopPlayback();
-  episode = Number(event.target.value);
+  episode = nextEpisode;
   selectedClip = null;
   seekTo(0);
 };
